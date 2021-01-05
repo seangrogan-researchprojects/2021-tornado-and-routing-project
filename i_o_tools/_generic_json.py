@@ -9,6 +9,6 @@ def _json_writer(output_data, file):
     auto_mkdir(file)
     try:
         with open(file, 'w') as json_output:
-            json.dump(output_data, file)
-    except:
+            json.dump(output_data, json_output)
+    except Exception:
         logging.exception("Exception occurred")

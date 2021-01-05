@@ -7,7 +7,6 @@ from grogies_toolbox.auto_mkdir import auto_mkdir
 
 from main_utilities import euclidean
 from routing.routing_toolbox.distance_calc import DistMatrix
-import matplotlib.pyplot as plt
 
 
 def remove_far_stations(waypoints, fire_stations, endurance=8, K=None):
@@ -70,14 +69,19 @@ def anthony_pulp(fire_stations,
     solver = get_best_available_solver()
     print("Solving...")
     logging.info("Solving...")
-    options = [
-        ('MIPGap', 0.1),
-        ("MIPFocus", 1),
-        ('method', 2),
-        ('TimeLimit', 2000),
-        ('Cuts', 2)
-    ]
-    problem.solve(solver=solver(msg=1, options=options, warmStart=True))
+    if solver in {pulp.GUROBI, pulp.GUROBI_CMD}:
+        # These are the settings used in the paper (Gurobi 8.1)
+        options = [
+            ('MIPGap', 0.1),
+            ("MIPFocus", 1),
+            ('method', 2),
+            ('TimeLimit', 2000),
+            ('Cuts', 2)
+        ]
+        problem.solve(solver=solver(msg=1, options=options, warmStart=True))
+    else:
+        # The gurobi options don't mean anything to the other solvers
+        problem.solve(solver=solver(msg=1, timeLimit=2000))
     print("Solved!")
     logging.info("Solved!")
     solution = _convert_vars_to_solution(x, y, z, fire_stations)
@@ -110,7 +114,6 @@ def _convert_vars_to_solution(x, y, z, fire_stations):
                     if isinstance(j, str):
                         _j = (fire_stations[j][0], fire_stations[j][1])
                     arcs[s].append((_i, _j))
-    plt.show()
     for station in arcs.keys():
         solution[station] = make_route_from_arcs(arcs[station], fire_stations[station])
     return solution
@@ -118,7 +121,7 @@ def _convert_vars_to_solution(x, y, z, fire_stations):
 
 def _ExportLP(problem, name):
     print('Exporting lp file')
-    fp = f'D:/project-anthony/output/{name}.lp'
+    fp = f'./output/lp/{name}.lp'
     auto_mkdir(fp)
     problem.writeLP(fp, max_length=255)
 
@@ -269,14 +272,6 @@ def _build_parameters(n_depots, fire_stations, W, S):
             t[s][i] = t[i][s] = euclidean(s_pt, i)
     logging.info(f"Completed Building Parameters E:{E} K:{K} M:{M} len(t):{len(t)}")
     return t, E, K, M
-
-
-def _build_sets(waypoints, fire_stations):
-    print("\tBuilding Sets")
-    W, S = set(waypoints), set(fire_stations.keys())
-    V = W.union(S)
-    logging.info(f"Completed Building Sets len(W):{len(W)} len(S):{len(S)} len(V):{len(V)}")
-    return W, S, V
 
 
 def _setup(initial_solution, name, fire_stations, waypoints, n_depots, scanning_radius, warm_start=True):

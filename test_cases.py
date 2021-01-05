@@ -59,7 +59,7 @@ def test_cases(arguments, sbw_size=1000, test_cases=10, random_seed=8675349):
                     args=args
                 )
                 map_plotter_utm(f"Waypoints Method : {method}",
-                                file=f"./output/img/case{counter}-{name}-{method}.png",
+                                file=f"./output/img/case{counter}-{name}-{method}.png", display=False,
                                 waypoints=waypoints[method], sbws=sbw)
             for method, waypoints in waypoints.items():
                 grogies_timer.apply("BeginRoutingHeuristic", method)
@@ -95,7 +95,7 @@ def output_soln(solution, method, name, sbw, ext_heur):
     time_hr = calc_dist_of_solution(solution) / (22 * 60 * 60)
     time_hh, time_m = int(time_hr), int((time_hr * 60) % 60)
     map_plotter_utm(f"Routes {ext_heur} : {method} (t={time_hh}h{time_m:0=2d}m)",
-                    file=f"./output/img/tours_{name}_{method}.png",
+                    file=f"./output/img/tours_{name}_{method}_{ext_heur}.png", display=False,
                     solution=solution, sbws=sbw)
     return 0
 

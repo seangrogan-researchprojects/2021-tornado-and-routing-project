@@ -27,15 +27,14 @@ from waypoint_generation.wpts_mean_shift import generate_waypoints_mean_shift_ut
 
 
 def convert_fire_stations_to_utm(fire_stations, zone_number=None, zone_letter=None):
-    if zone_letter and zone_number:
-        fire_stations = {
-            station['name']:
-                utm.from_latlon(station['y'], station['x'], zone_number, zone_letter) for station in fire_stations
-        }
-    else:
+    if not (zone_letter and zone_number):
         lats, lons = [station['y'] for station in fire_stations], [station['x'] for station in fire_stations]
         lat, lon = average(lats), average(lons)
-        east, nord, zn, zl = utm.from_latlon(lat, lon)
+        east, nord, zone_number, zone_letter = utm.from_latlon(lat, lon)
+    fire_stations = {
+        station['name']:
+            utm.from_latlon(station['y'], station['x'], zone_number, zone_letter) for station in fire_stations
+    }
     fire_stations = {name: (round(x), round(y)) for name, (x, y, _i, _j) in fire_stations.items()}
     return fire_stations
 
@@ -105,8 +104,10 @@ def waypoint_generation_tests(pars, points, sbws, tests=None, args=None, fire_st
     print('Executing Waypoint Tests')
     logging.info('Executing Waypoint Tests')
     name = pars.get('name', "anthony")
+    solver = pars.get('routing', solver)
     if tests is None:
-        waypoint_methods = ['rectangular', 'hex', 'meanshift', 'random_steiner_zone', 'steiner']
+        waypoint_methods = ['rectangular', 'hex', 'meanshift', 'random_steiner_zone',
+                            'random_steiner_zone_no_improve', 'steiner']
         waypoint_methods.reverse()
     else:
         waypoint_methods = tests
@@ -135,7 +136,7 @@ def waypoint_generation_tests(pars, points, sbws, tests=None, args=None, fire_st
         print(f"{k:{max(len(_) for _ in waypoints.keys())}} | NumWpts:{len(v):8} | Time: {tme[k]:.2f}")
         logging.info(f"{k:>} :: NumWpts : {len(v)} :: Time : {tme[k]}")
     for k, v in waypoints.items():
-        map_plotter_utm(k, file=f"./output/img/{name}_{k}.png", waypoints=v, sbws=sbws)
+        map_plotter_utm(k, file=f"./output/img/{name}_{k}.png", display=False, waypoints=v, sbws=sbws)
     for method in waypoint_methods:
         wpts = waypoints[method]
         timer.apply("BeginRouting", method)
@@ -147,7 +148,7 @@ def waypoint_generation_tests(pars, points, sbws, tests=None, args=None, fire_st
             data[k] = [list(int(ele) for ele in wp) for wp in v]
         write_solution_to_json(data, outfile=f"./output/solution/solution_{name}_{method}.json", incl_time=True)
         map_plotter_utm(f"{method} (t={calc_dist_of_solution(data):.6})",
-                        file=f"./output/img/tours_{name}_{method}.png",
+                        file=f"./output/img/tours_{name}_{method}.png", display=False,
                         solution=data, sbws=sbws)
 
 

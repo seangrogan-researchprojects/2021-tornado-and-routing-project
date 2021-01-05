@@ -92,9 +92,13 @@ def _better_route_second(clusters, scanning_radius, fs):
         wp_set = {tuple(wp) for wp in waypoints}
         dm_dict = {tuple(i): {tuple(j): dm.get_dist(i, j) for j in wp_set if i != j} for i in wp_set}
         dm_df = pd.DataFrame().from_dict(dm_dict)
-        i = dm_df.max(axis=0).idxmax()
-        j = dm_df[i].idxmax()
-        tour = [i, j]
+        if len(wp_set) == 1:
+            # a cluster with a single waypoint, nothing to route
+            tour = list(wp_set)
+        else:
+            i = dm_df.max(axis=0).idxmax()
+            j = dm_df[i].idxmax()
+            tour = [i, j]
         p_bar = tqdm(total=len(wp_set), desc=f"Routing Cluster {cluster_id}", position=0, leave=True)
         while len(tour) < len(wp_set):
             # print(f"\rTour Len {len(tour)} \t {len(wp_set)} \t {int(len(tour) * 100 / len(wp_set))} %", end="")
@@ -108,7 +112,7 @@ def _better_route_second(clusters, scanning_radius, fs):
                 loc = find_min_insertion(wp=i, tour=tour)
                 tour.insert(loc, tuple(i))
             else:
-                input("Huston We have a problem")
+                raise RuntimeError("Huston We have a problem, neither waypoint is in the tour")
             p_bar.update()
         print(f"\rTour Len {len(tour)} \t {len(wp_set)} \t {int(len(tour) * 100 / len(wp_set))} %")
         print("cleaning up intersections")

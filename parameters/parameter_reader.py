@@ -1,5 +1,6 @@
 import json
 import logging
+import sys
 
 from grogies_toolbox.ensure_extension import ensure_extension
 
@@ -10,12 +11,12 @@ def parameter_reader(par_file_name=None):
     if par_file_name is None:
         print(f"No parameter file name was passed!")
         logging.critical(f"No parameter file name was passed!")
-        exit(-99)
+        sys.exit(-99)
     try:
         par_file_name = ensure_extension(par_file_name, "json")
         with open(par_file_name) as f:
             par_file = json.load(f)
-    except:
+    except Exception:
         print(f"Parameter file {par_file_name} could not be loaded!")
         logging.exception(f"Parameter file {par_file_name} could not be loaded!")
         raise

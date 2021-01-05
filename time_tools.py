@@ -26,8 +26,9 @@ def parse_time_tuple(time_tuple):
 
 def parse_utc(utc_str):
     utc = pytz.utc
-    if len(str(utc_str)) == 12:
-        d = datetime.datetime.strptime(str(utc_str), '%Y%m%d%H%M')
+    if len(str(utc_str)) != 12:
+        raise ValueError(f"Expected a time like YYYYMMDDHHMM but got '{utc_str}'")
+    d = datetime.datetime.strptime(str(utc_str), '%Y%m%d%H%M')
     d = utc.localize(d)
     return d
 
@@ -35,8 +36,9 @@ def parse_utc(utc_str):
 def parse_oklahoma_time(oklahoma_str):
     utc = pytz.utc
     okla = pytz.timezone('America/Chicago')
-    if len(str(oklahoma_str)) == 12:
-        d = datetime.datetime.strptime(str(oklahoma_str), '%Y%m%d%H%M')
+    if len(str(oklahoma_str)) != 12:
+        raise ValueError(f"Expected a time like YYYYMMDDHHMM but got '{oklahoma_str}'")
+    d = datetime.datetime.strptime(str(oklahoma_str), '%Y%m%d%H%M')
     d = okla.localize(d)
     return d.astimezone(utc)
 

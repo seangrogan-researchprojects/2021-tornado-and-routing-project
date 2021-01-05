@@ -1,7 +1,9 @@
 """
-There are a descent number of functions here that i'm group together
+Makes sure no two consecutive points on a road are further apart than the scanning diameter by adding points
+in between them.  Otherwise a long straight road with only two end points could be missed by the waypoints.
 """
 import concurrent.futures
+from itertools import repeat
 
 from main_utilities import euclidean
 
@@ -23,14 +25,15 @@ def _ensure_road_point_distance_seq(roads, scanning_radius):
 
 
 def _ensure_road_point_distance_mp(roads, scanning_radius):
-    def _helper_ensure_road_point_distance(helper_args):
-        return __ensure_road_point_distance(*helper_args)
-
     scanning_diameter = scanning_radius * 2
-    arguments = [dict(road=road, scanning_diameter=scanning_diameter) for road in roads]
     with concurrent.futures.ProcessPoolExecutor() as executor:
-        results = executor.map(_helper_ensure_road_point_distance, arguments)
-    return list(results)
+        results = executor.map(_ensure_one_road_point_distance, roads, repeat(scanning_diameter), chunksize=1000)
+        return list(results)
+
+
+def _ensure_one_road_point_distance(road, scanning_diameter):
+    # Needs to be a module level function so it can be pickled by the ProcessPoolExecutor
+    return __ensure_road_point_distance(road, scanning_diameter)
 
 
 def __ensure_road_point_distance(road, scanning_diameter):
@@ -46,7 +49,7 @@ def __ensure_road_point_distance(road, scanning_diameter):
             x2, y2 = p2
             x_hat, y_hat = (x2 - x1) / d, (y2 - y1) / d
             while frac < 1:
-                p3 = (d * frac * x_hat, d * frac * y_hat)
+                p3 = (x1 + d * frac * x_hat, y1 + d * frac * y_hat)
                 repaired_road.append(p3)
                 frac += increase
     repaired_road.append(road[-1])

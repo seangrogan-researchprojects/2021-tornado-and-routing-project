@@ -20,7 +20,8 @@ def random_steiner_zone(points, pars, improve_please):
     if improve_please:
         old_len = len(clusters)
         clusters = try_to_improve_clusters(clusters, scanning_r, iter_no_better=500)
-        while old_len < len(clusters):
+        # keep re-running the improvement while it keeps finding fewer clusters
+        while len(clusters) < old_len:
             old_len = len(clusters)
             clusters = try_to_improve_clusters(clusters, scanning_r, max_time=60, iter_no_better=200)
     for c, pts in tqdm(clusters.items(), desc="Finding centers of groups", position=0, leave=True):
@@ -69,9 +70,10 @@ def try_to_improve_clusters(clusters, scanning_r, max_time=None, max_iter=10_000
     def get_key(data, tabu):
         key = find_max_key(data)
         while key in tabu:
-            test_data = {k: v for k, v in data.items() if key not in tabu}
+            test_data = {k: v for k, v in data.items() if k not in tabu}
             if len(test_data) == 0:
-                tabu = []
+                # everything is tabu, so empty the tabu list
+                tabu.clear()
                 return key
             key = find_max_key(test_data)
         return key

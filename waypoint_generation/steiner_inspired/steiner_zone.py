@@ -21,10 +21,10 @@ def steiner_zone(points, pars, args=None):
     points = reduce_problem_size(points)
     logging.debug(f"Initial Points {len(points)}")
     dist_matrix = create_dist_matrix(points)
-    if args is not None and (args.mp is True or pars.get('mp', False) is True):
-        groups = create_initial_groups(points, dist_matrix, scanning_d)
-    else:
+    if pars.get('mp', False) is True:
         groups = create_initial_groups_ProcessPoolExecutor(points, scanning_d, dist_matrix)
+    else:
+        groups = create_initial_groups(points, dist_matrix, scanning_d)
     print(len(groups))
     waypoints = find_minimum_covering(groups, points)
     return waypoints
@@ -89,7 +89,7 @@ def create_temp_group_threading(pt1, neighborhood_points, scanning_d, chunk_num=
             k += 1
             temp_groups[k].add(pt2)
             for pt3 in past_pts:
-                if can_add_to_group(pt2, temp_groups[k], scanning_d):
+                if can_add_to_group(pt3, temp_groups[k], scanning_d):
                     temp_groups[k].add(pt3)
     new_groups = set(frozenset(group) for group in temp_groups.values())
     return new_groups
@@ -120,7 +120,7 @@ def create_temp_group_mp(points, dist_matrix, scanning_d, chunk_num=None):
                 k += 1
                 temp_groups[k].add(pt2)
                 for pt3 in past_pts:
-                    if can_add_to_group(pt2, temp_groups[k], scanning_d):
+                    if can_add_to_group(pt3, temp_groups[k], scanning_d):
                         temp_groups[k].add(pt3)
         new_groups = set(frozenset(group) for group in temp_groups.values())
         groups.update(new_groups)
@@ -154,7 +154,7 @@ def create_initial_groups(points, dist_matrix, scanning_d):
                 k += 1
                 temp_groups[k].add(pt2)
                 for pt3 in past_pts:
-                    if can_add_to_group(pt2, temp_groups[k], scanning_d):
+                    if can_add_to_group(pt3, temp_groups[k], scanning_d):
                         temp_groups[k].add(pt3)
         new_groups = set(frozenset(group) for group in temp_groups.values())
         groups.update(new_groups)
