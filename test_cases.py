@@ -22,14 +22,15 @@ from routing.solver import anthony_solver
 from time_tools import add_datetime_to_pars
 
 
-def test_cases(arguments, sbw_size=1000, test_cases=10, random_seed=8675349, state='OK'):
+def test_cases(arguments, sbw_size=1000, test_cases=10, random_seed=8675349):
     print(f'Getting test cases')
-    random.seed(a=random_seed, version=2)
     pars = parameter_reader(arguments.par)
     pars = add_datetime_to_pars(pars)
     sbw_size = pars.get('sbw_size', sbw_size)
-    points, zone_number, zone_letter = get_points_from_roads(pars, arguments)
-    state_bounds = get_state_bounds(zone_number, zone_letter)
+    test_cases = pars.get('n_test_cases', test_cases)
+    random.seed(a=pars.get('random_seed', random_seed), version=2)
+    points, zone_number, zone_letter = get_points_from_roads(pars)
+    state_bounds = get_state_bounds(pars.get('state_bounds'), zone_number, zone_letter)
     fire_stations = read_list_of_geospatial_files(pars.get("fire_stations"))
     fire_stations = convert_fire_stations_to_utm(fire_stations, zone_number, zone_letter)
     name = pars['name']
@@ -168,9 +169,8 @@ def random_sbw(points, size, bounds):
     return sbw, pts
 
 
-def get_state_bounds(zone_number, zone_letter):
-    state_bounds = generic_geospatial_reader("D:/Maps/Data/UnitedStates/Oklahoma/StateBoundsOK/StateBoundsOK.shp").pop(
-        0)
+def get_state_bounds(state_bounds_file, zone_number, zone_letter):
+    state_bounds = generic_geospatial_reader(state_bounds_file).pop(0)
     state_bounds = [utm.from_latlon(lat, lon, zone_number, zone_letter) for lon, lat in state_bounds['shape'].points]
     state_bounds = [(x, y) for x, y, _, __ in state_bounds]
     state_bounds = Polygon(state_bounds)
@@ -178,7 +178,7 @@ def get_state_bounds(zone_number, zone_letter):
 
 
 if __name__ == '__main__':
-    args = get_args()
+    args = get_args(default_par="./parameters/parTestBox.json")
     setup_logging()
     try:
         test_cases(args)

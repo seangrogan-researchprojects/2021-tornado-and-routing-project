@@ -4,6 +4,7 @@ from collections import defaultdict
 from time import time
 import pandas as pd
 import utm
+from grogies_toolbox.auto_mkdir import auto_mkdir
 from grogies_toolbox.my_logging_setup import setup_logging
 from numpy import average
 
@@ -39,12 +40,12 @@ def convert_fire_stations_to_utm(fire_stations, zone_number=None, zone_letter=No
     return fire_stations
 
 
-def get_points_from_roads(pars, arguments):
+def get_points_from_roads(pars):
     roads = read_list_of_geospatial_files(pars.get("road_files"))
     roads = strip_roads(roads)
     roads, zone_number, zone_letter = convert_roads_to_utm(roads, pars.get("quick_utm_convert", True))
     roads = strip_utm_data(roads)
-    roads = ensure_road_point_distance(roads, pars.get("scanning_radius"), arguments.utm_mp)
+    roads = ensure_road_point_distance(roads, pars.get("scanning_radius"), pars.get("mp", False))
     points = simplify_points(roads, pars.get("round_pts_to", 1))
     return points, zone_number, zone_letter
 
@@ -60,21 +61,19 @@ def get_storm_data(pars, zone_number, zone_letter):
 def main(parameters_file=None, arguments=None):
     pars = parameter_reader(parameters_file)
     pars = add_datetime_to_pars(pars)
-    points, zone_number, zone_letter = get_points_from_roads(pars, arguments)
+    points, zone_number, zone_letter = get_points_from_roads(pars)
     sbws, lsrs = get_storm_data(pars, zone_number, zone_letter)
     fire_stations = read_list_of_geospatial_files(pars.get("fire_stations"))
     fire_stations = convert_fire_stations_to_utm(fire_stations, zone_number, zone_letter)
-    wpt_method = pars.get("wpt_method", "rectangular")
-    scanning_radius = pars.get("scanning_radius", 300)
+    wpt_method = pars.get("wpt_method", None)
+    if isinstance(wpt_method, str):
+        wpt_method = [wpt_method]
     points = get_relevant_points(points, sbws)
     grogies_timer = GrogiesTimer()
     grogies_timer.apply("Start", pars.get("name"))
-    waypoint_generation_tests(pars, points, sbws, tests=None,
-                              args=args, fire_stations=fire_stations, timer=grogies_timer)
-    # waypoints = create_waypoints(points, wpt_method, scanning_radius, sbws, pars, args)
-    # for key, wpts in waypoints.items():
-    #     map_plotter_utm(key, file=None, display=True, mp=True, waypoints=wpts)
-
+    waypoint_generation_tests(pars, points, sbws, tests=wpt_method,
+                              args=arguments, fire_stations=fire_stations, timer=grogies_timer)
+    grogies_timer.write_info("output/timings", f"timings_{pars.get('name', 'anthony')}")
     return 0
 
 
@@ -176,6 +175,7 @@ class GrogiesTimer:
         self.last = now
 
     def write_info(self, path, file_name):
+        auto_mkdir(f"./{path}/{file_name}.json")
         with open(f"./{path}/{file_name}.json", "w") as jsonfile:
             json.dump(self.time_stamps, fp=jsonfile, indent=4)
         df = pd.DataFrame(self.time_stamps)

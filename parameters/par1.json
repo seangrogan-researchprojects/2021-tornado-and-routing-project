@@ -1,25 +1,26 @@
 {
   "name": "moore-newcastle 2013",
   "mp": true,
-  "wpt_method": ["rec", "hex","mean shift", "random_steiner_zone", "random_steiner_zone_no_improve", "steiner"],
+  "wpt_method": ["rec", "hex", "mean shift", "random_steiner_zone", "random_steiner_zone_no_improve", "steiner"],
+  "routing": "cfrs",
   "road_files": [
-    "D:/Maps/Data/UnitedStates/Oklahoma/roads/highways/ODOT_Highways.shp",
-    "D:/Maps/Data/UnitedStates/Oklahoma/roads/local/odot_local_roads.shp",
-    "D:/Maps/Data/UnitedStates/Oklahoma/roads/major_roadways/odot_roadways.dbf"
+    "./data/oklahoma/roads/highways/ODOT_Highways.shp",
+    "./data/oklahoma/roads/local/odot_local_roads.shp",
+    "./data/oklahoma/roads/major_roadways/odot_roadways.shp"
   ],
   "sbws": [
-    "D:/Maps/DATA-FROM-POLY/usa/disasters/Moore_Tornado_2013/wwa_201305201700_201305210900/wwa_201305201700_201305210900.shp"
+    "./data/storms/2013_moore_newcastle/wwa_201305201700_201305210900/wwa_201305201700_201305210900.shp"
   ],
   "lsrs": [
-    "D:/Maps/DATA-FROM-POLY/usa/disasters/Moore_Tornado_2013/lsr_201305201700_201305210900/lsr_201305201700_201305210900.shp"
+    "./data/storms/2013_moore_newcastle/lsr_201305201700_201305210900/lsr_201305201700_201305210900.shp"
   ],
   "fire_stations": [
-    "D:/Maps/Data/UnitedStates/Oklahoma/fire_stations/ok_firestations.csv"
+    "./data/oklahoma/fire_stations/ok_firestations.csv"
   ],
   "scanning_radius": 300,
-  "n_depots" : 4,
+  "n_depots": 4,
   "round_pts_to": 1,
-    "time_interval_start": {
+  "time_interval_start": {
     "time": 201305201900,
     "zone": "utc"
   },

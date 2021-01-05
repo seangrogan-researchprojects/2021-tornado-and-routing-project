@@ -13,21 +13,18 @@ from i_o_tools.read_list_of_geospatial_files import read_list_of_geospatial_file
 from time_tools import curate_by_time
 
 
-def get_args():
+DEFAULT_PARAMETER_FILE = "./parameters/par1.json"
+
+
+def get_args(default_par=DEFAULT_PARAMETER_FILE):
     parser = argparse.ArgumentParser(
         description='Project Anthony',
         epilog='Questions?  sean.grogan@polymtl.ca'
     )
     parser.add_argument(
-        '-par', '-parameter', '-parameters', '-p',
-        action='store', default=None,
-        help='Path to parameter file'
-    )
-    parser.add_argument(
-        '-utm_mp',
-        action='store_true', default=False,
-        help='Utilize a multiprocessing method for computing the UTM coordinates.  '
-             'May be faster for large large large number of roads'
+        '-par', '-parameter', '-parameters', '-p', '--par',
+        dest='par', action='store', default=default_par,
+        help=f'Path to parameter file (default: {default_par})'
     )
     return parser.parse_args()
 

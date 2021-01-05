@@ -1,0 +1,31 @@
+{
+  "name": "katie 2016",
+  "mp": true,
+  "wpt_method": ["rec", "hex", "mean shift", "random_steiner_zone", "random_steiner_zone_no_improve", "steiner"],
+  "routing": "cfrs",
+  "road_files": [
+    "./data/oklahoma/roads/highways/ODOT_Highways.shp",
+    "./data/oklahoma/roads/local/odot_local_roads.shp",
+    "./data/oklahoma/roads/major_roadways/odot_roadways.shp"
+  ],
+  "sbws": [
+    "./data/storms/2016_katie/wwa_201605090405_201605101605/wwa_201605090405_201605101605.shp"
+  ],
+  "lsrs": [
+    "./data/storms/2016_katie/lsr_201605090405_201605101605/lsr_201605090405_201605101605.shp"
+  ],
+  "fire_stations": [
+    "./data/oklahoma/fire_stations/ok_firestations.csv"
+  ],
+  "scanning_radius": 300,
+  "n_depots": 20,
+  "round_pts_to": 1,
+  "time_interval_start": {
+    "time": 201605090405,
+    "zone": "utc"
+  },
+  "time_interval_end": {
+    "time": 201605101605,
+    "zone": "utc"
+  }
+}

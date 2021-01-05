@@ -1,0 +1,29 @@
+{
+  "name": "east texas 2017",
+  "mp": true,
+  "wpt_method": ["rec", "hex", "mean shift", "random_steiner_zone", "random_steiner_zone_no_improve", "steiner"],
+  "routing": "cfrs",
+  "road_files": [
+    "./data/texas/roads/TxDOT_Roadways/TxDOT_Roadways.shp"
+  ],
+  "sbws": [
+    "./data/storms/2017_east_texas/wwa_201704292105_201704300459/wwa_201704292105_201704300459.shp"
+  ],
+  "lsrs": [
+    "./data/storms/2017_east_texas/lsr_201704292105_201704300459/lsr_201704292105_201704300459.shp"
+  ],
+  "fire_stations": [
+    "./data/texas/fire_stations/Fire_Stations_Tx.csv"
+  ],
+  "scanning_radius": 300,
+  "n_depots": 10,
+  "round_pts_to": 1,
+  "time_interval_start": {
+    "time": 201704292105,
+    "zone": "utc"
+  },
+  "time_interval_end": {
+    "time": 201704300459,
+    "zone": "utc"
+  }
+}
