@@ -4,7 +4,6 @@ This is the code for the paper *Using tornado-related weather data to route unma
 
 The idea is to use National Weather Service (NWS) storm-based warnings (SBWs) and local storm reports (LSRs) to decide where to send a small fleet of UAVs after a tornado. Roads inside the tornado warnings are used as a stand-in for where people might be, the roads are turned into "waypoints" for the UAVs to visit, and then the UAVs are routed from fire stations so the longest route (the makespan, t̄) is as short as possible.
 
-Internally the project was called "Project Anthony", which is why that name shows up all over the code.
 
 ## How it works
 
@@ -27,7 +26,7 @@ There is also a "test box" (`test_cases.py`) that makes small random square SBWs
 
 ## Requirements
 
-* Python 3.8 (the results in the paper were run on Python 3.7.5, and 3.7 should also work)
+* Python 3.7
 * The packages in `requirements.txt`:
 
   ```
@@ -155,17 +154,4 @@ i_o_tools/                    Reading the geospatial files and writing the outpu
 plotting_toolbox/             Plotting in UTM coordinates
 grogies_toolbox/              A few helpers copied from my personal toolbox
 ```
-
-## Notes
-
-* **Some bugs were fixed after the results in the paper were made** (see the git history for details). The main ones: points added along long roads were placed in the wrong spot, the Steiner zone group builder could make groups that don't fit in one scanning circle, and the tabu improvement for the Steiner zone heuristic was not re-run or skipping tabu groups the way the paper describes. Because of this, the numbers you get may not match the tables in the paper exactly.
-* The hexagonal method rounds the two coordinates separately, with columns `2 × r_scan` apart. This leaves small gaps between the columns, so a few road points can end up slightly farther than `r_scan` from their waypoint. This is how the method is described in the paper, so it was left as is.
-* Distances are in UTM meters. To get times, the code uses a UAV speed of 22 m/s, and the exact model uses an endurance of 8 hours. These are hard coded in `routing/anthony_pulp/anthony_pulp.py` and `test_cases.py`.
-* The `tabu` and `cfes` routing methods in `routing/solver.py` are older experiments and weren't used in the paper.
-* The 2019 versions of this project (`project_anthony` and `project-anthony`) have the earlier history, including the old CPLEX version of the exact model.
-
-## Acknowledgements
-
-This work was supported by the Natural Sciences and Engineering Research Council of Canada and the Jarislowsky/SNC-Lavalin Research Chair in the Management of International Projects. Thanks to Prof. Frédéric Fabry of McGill University, Brad Small of the National Weather Service, and Dr. Patrick Marsh of the Storm Prediction Center for their help finding and understanding the meteorological data.
-
 Questions? sean.grogan@polymtl.ca
