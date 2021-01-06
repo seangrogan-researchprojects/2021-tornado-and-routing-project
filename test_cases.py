@@ -43,7 +43,6 @@ def test_cases(arguments, sbw_size=1000, test_cases=10, random_seed=8675349):
             # generating random SBW
             sbw, pts = random_sbw(points, sbw_size, state_bounds)
             grogies_timer = GrogiesTimer()
-            grogies_timer.apply("Start", pars.get("name"))
             # Getting Waypoints
             waypoints = dict()
             waypoint_methods = ['rectangular', 'hex', 'meanshift', 'random_steiner_zone',
@@ -86,8 +85,6 @@ def comparison_csv(case, method, waypoints, solution_exact, solution_heuristic, 
         writer.writerow(line)
 
 
-
-
 def output_soln(solution, method, name, sbw, ext_heur):
     print(f"=======================================")
     print(f"ObjFn:{calc_dist_of_solution(solution)}")
@@ -98,60 +95,6 @@ def output_soln(solution, method, name, sbw, ext_heur):
                     file=f"./output/img/tours_{name}_{method}_{ext_heur}.png", display=False,
                     solution=solution, sbws=sbw)
     return 0
-
-
-def waypoint_generation_tests(pars, points, sbws, tests=None, args=None, fire_stations=None, timer=None, solver='cfrs'):
-    print('Executing Waypoint Tests')
-    logging.info('Executing Waypoint Tests')
-    name = pars.get('name', "anthony")
-    if tests is None:
-        waypoint_methods = ['rectangular', 'hex', 'meanshift', 'random_steiner_zone',
-                            'steiner'] if tests is None else tests
-    waypoints, tme, num_wpts = dict(), dict(), dict()
-    for method in waypoint_methods:
-        logging.debug(f'Waypoint Test {method}')
-        timer.apply("Generating Waypoints Prep", method)
-        t1 = time()
-        waypoints[method] = create_waypoints(
-            points=points,
-            wpt_method=method,
-            scanning_radius=pars.get("scanning_radius"), sbws=sbws,
-            pars=pars,
-            args=args
-        )
-        for k, v in waypoints.items():
-            map_plotter_utm(k, file=f"./output/img/{name}_{k}.png", waypoints=v, sbws=sbws)
-        num_wpts[method] = len(waypoints[method])
-        tme[method] = time() - t1
-        timer.apply("Generating Waypoints", method)
-        write_point_file(method, f"./output/points/{name}_{method}.json", waypoints[method])
-        timer.apply("Writing Waypoints", method)
-
-    print("===========================")
-    print("==== Waypoint Results =====")
-    print("===========================")
-    for k, v in waypoints.items():
-        print(f"{k:{max(len(_) for _ in waypoints.keys())}} | NumWpts:{len(v):8} | Time: {tme[k]:.2f}")
-        logging.info(f"{k:>} :: NumWpts : {len(v)} :: Time : {tme[k]}")
-    for k, v in waypoints.items():
-        map_plotter_utm(k, file=f"./output/img/{name}_{k}.png", waypoints=v, sbws=sbws)
-    for method in waypoint_methods:
-        wpts = waypoints[method]
-        timer.apply("BeginRouting", method)
-        solution_exact = anthony_solver(pars, args, fire_stations, wpts, solver=solver)
-        solution_heuristic = anthony_solver(pars, args, fire_stations, wpts, solver="cluster first route second")
-        timer.apply("Routing", method)
-        calc_distances(solution_exact, outfile=f"./output/distances/distances_{name}_{method}_exact.json",
-                       incl_time=True)
-        calc_distances(solution_heuristic, outfile=f"./output/distances/distances_{name}_{method}_heuristic.json",
-                       incl_time=True)
-        data = dict()
-        for k, v in solution.items():
-            data[k] = [list(int(ele) for ele in wp) for wp in v]
-        write_solution_to_json(data, outfile=f"./output/solution/solution_{name}_{method}.json", incl_time=True)
-        map_plotter_utm(f"{method} (t={calc_dist_of_solution(data):.6})",
-                        file=f"./output/img/tours_{name}_{method}.png",
-                        solution=data, sbws=sbws)
 
 
 def random_sbw(points, size, bounds):

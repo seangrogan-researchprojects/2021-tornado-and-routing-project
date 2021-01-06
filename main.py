@@ -57,19 +57,23 @@ def get_storm_data(pars, zone_number, zone_letter):
     return sbws, lsrs
 
 
+DEFAULT_WPT_METHODS = ['steiner', 'random_steiner_zone_no_improve', 'random_steiner_zone', 'meanshift', 'hex',
+                       'rectangular']
+
+
 def main(parameters_file=None, arguments=None):
     pars = parameter_reader(parameters_file)
     pars = add_datetime_to_pars(pars)
+    wpt_method = pars.get("wpt_method", DEFAULT_WPT_METHODS)
+    if isinstance(wpt_method, str):
+        wpt_method = [wpt_method]
+    grogies_timer = GrogiesTimer(cases=wpt_method)
     points, zone_number, zone_letter = get_points_from_roads(pars)
     sbws, lsrs = get_storm_data(pars, zone_number, zone_letter)
     fire_stations = read_list_of_geospatial_files(pars.get("fire_stations"))
     fire_stations = convert_fire_stations_to_utm(fire_stations, zone_number, zone_letter)
-    wpt_method = pars.get("wpt_method", None)
-    if isinstance(wpt_method, str):
-        wpt_method = [wpt_method]
     points = get_relevant_points(points, sbws)
-    grogies_timer = GrogiesTimer()
-    grogies_timer.apply("Start", pars.get("name"))
+    grogies_timer.apply("Reading and Processing Files")
     waypoint_generation_tests(pars, points, sbws, tests=wpt_method,
                               args=arguments, fire_stations=fire_stations, timer=grogies_timer)
     grogies_timer.write_info("output/timings", f"timings_{pars.get('name', 'anthony')}")
@@ -105,12 +109,7 @@ def waypoint_generation_tests(pars, points, sbws, tests=None, args=None, fire_st
     logging.info('Executing Waypoint Tests')
     name = pars.get('name', "anthony")
     solver = pars.get('routing', solver)
-    if tests is None:
-        waypoint_methods = ['rectangular', 'hex', 'meanshift', 'random_steiner_zone',
-                            'random_steiner_zone_no_improve', 'steiner']
-        waypoint_methods.reverse()
-    else:
-        waypoint_methods = tests
+    waypoint_methods = DEFAULT_WPT_METHODS if tests is None else tests
     waypoints, tme, num_wpts = dict(), dict(), dict()
     for method in waypoint_methods:
         logging.debug(f'Waypoint Test {method}')
@@ -155,12 +154,10 @@ def waypoint_generation_tests(pars, points, sbws, tests=None, args=None, fire_st
 class GrogiesTimer:
     last, cases, steps, time_stamps = None, None, None, None
 
-    def __init__(self, init_time=None):
+    def __init__(self, init_time=None, cases=None):
         self.last = time() if init_time is None else init_time
-        # self.last = self.start_time
-        self.cases = ['rectangular', 'hex', 'meanshift', 'random_steiner_zone_no_improve', 'random_steiner_zone',
-                      'steiner_zone']
-        self.steps = ["Debut", "Reading Files", "Processing Files", "Generating Waypoints", "Routing"]
+        self.cases = list(DEFAULT_WPT_METHODS) if cases is None else list(cases)
+        self.steps = ["Debut", "Reading and Processing Files", "Generating Waypoints", "Routing"]
         self.time_stamps = defaultdict(dict)
         for case in self.cases:
             self.time_stamps[case]["Debut"] = 0

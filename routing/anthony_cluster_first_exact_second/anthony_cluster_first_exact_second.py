@@ -21,6 +21,9 @@ def cluster_first_route_exact(fire_stations, waypoints, n_depots, scanning_radiu
     logging.info('Cluster First Route Exactly')
     if not isinstance(waypoints, np.ndarray):
         waypoints = np.array(list(waypoints))
+    if isinstance(fire_stations, dict):
+        # main.py stores the fire stations as {name: (x, y)}, this older code wants a list of dicts
+        fire_stations = [dict(name=name, coordinate=coordinate) for name, coordinate in fire_stations.items()]
     clusters = _cluster_first(waypoints, n_depots)
     solution = _route_exactly(clusters, fire_stations)
     return solution
@@ -35,7 +38,7 @@ def _route_exactly(clusters, fire_stations):
         tour = _pulp_tsp(cluster, fire_stations, tour_id=idx)
         station = tour.pop(0)
         tour.pop(-1)
-        coordinate = [s.get("coordinate") for s in fire_stations].pop()
+        coordinate = [s.get("coordinate") for s in fire_stations if s.get("name") == station].pop()
         tours[station] = [coordinate] + tour + [coordinate]
     return tours
 

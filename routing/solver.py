@@ -8,6 +8,12 @@ from routing.anthony_tabu_search.anthony_tabu_search import anthony_tabu
 
 
 def anthony_solver(pars, args, fire_stations, waypoints, solver=None, *, warm_start=False, init_solution=None):
+    """Routes the UAVs over the waypoints.
+
+    The paper uses 'cfrs' (cluster first route second) for all the results and 'exact' (the PuLP model, solved
+    with Gurobi) for the heuristic vs exact comparison in the test box.  'tabu' and 'cfes' are older experiments
+    that were not used in the paper.
+    """
     fire_stations = copy.deepcopy(fire_stations)
     # a solver passed in explicitly (like the test box does) wins over the one in the parameter file
     solver = pars.get('routing', 'cfrs') if solver is None else solver

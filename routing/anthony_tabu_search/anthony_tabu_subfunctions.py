@@ -27,8 +27,8 @@ def __solution_copy(solution):
 def __plot_soln_step(glb_iter, loc_iter, t_bar, current_solution):
     print("\t\tPlotting new solution")
     map_plotter_utm(title=f"Solution after iter {glb_iter} (t_b={t_bar}) (k={loc_iter})",
-                         file=f"./output/tabu/i_{glb_iter}.png",
-                         outprocess=True, tours=current_solution)
+                         file=f"./output/tabu/i_{glb_iter}.png", display=False,
+                         tours=current_solution)
 
 
 def get_move(neighbors, tabu_list, strict=False):

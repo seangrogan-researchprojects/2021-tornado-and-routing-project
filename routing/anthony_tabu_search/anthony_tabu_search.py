@@ -11,6 +11,8 @@ import time
 # from solver.anthony_tabu_search.tabu_datastructure import TabuList
 from collections import namedtuple
 
+from grogies_toolbox.auto_mkdir import auto_mkdir
+
 from routing.anthony_cluster_first_route_second.cluster_first_route_second import clean_up_intersections, \
     cluster_first_route_second
 from routing.anthony_tabu_search.anthony_tabu_calculator import _calc_solution_value
@@ -119,7 +121,11 @@ def anthony_tabu(fire_stations, waypoints, n_depots, scanning_r, init_solution=N
 
 def write_tabu_log(tabu_log, name):
     outdata = [entry._asdict() for entry in tabu_log]
+    if len(outdata) == 0:
+        logging.info("Tabu log is empty, nothing to write")
+        return
     fields = list(outdata[0].keys())
+    auto_mkdir(f"./output/tabu_log_{name}.csv")
     with open(f"./output/tabu_log_{name}.csv", "w", newline="") as csvfile:
         writer = csv.DictWriter(csvfile, fieldnames=fields)
         writer.writeheader()
