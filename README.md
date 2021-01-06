@@ -48,7 +48,7 @@ data/
 │   │   ├── highways/ODOT_Highways.shp
 │   │   ├── local/odot_local_roads.shp
 │   │   └── major_roadways/odot_roadways.shp
-│   └── state_bounds/StateBoundsOK.shp          (only for the test box)
+│   └── state_bounds/StateBoundsOK.shp          (optional, only for the test box)
 ├── texas/
 │   ├── fire_stations/Fire_Stations_Tx.csv
 │   └── roads/TxDOT_Roadways/TxDOT_Roadways.shp
@@ -121,7 +121,7 @@ Run these from the root of the repo since all the imports and paths are relative
 | `n_depots` | both | Number of UAVs to launch, one per fire station |
 | `round_pts_to` | both | Road points (in UTM meters) are rounded to this power of ten (1 means the nearest meter) to remove near duplicates |
 | `time_interval_start`, `time_interval_end` | both | Only SBWs and LSRs in this window are kept. Written as `{"time": YYYYMMDDHHMM, "zone": "utc"}`. Any zone other than `utc` is treated as US Central time (`America/Chicago`) |
-| `state_bounds` | `test_cases.py` | State boundary shapefile used to keep the random test boxes inside the state |
+| `state_bounds` | `test_cases.py` | Optional state boundary shapefile. It is read but not used to place the boxes right now, since each random box starts at a random road point |
 | `sbw_size` | `test_cases.py` | Side length of the random square SBWs in meters |
 | `n_test_cases` | `test_cases.py` | Number of random test boxes |
 | `random_seed` | `test_cases.py` | Random seed for the test boxes |
@@ -137,7 +137,7 @@ Everything is written to the `output` folder:
 * `output/timings/`: how long each step took for each method (json and csv)
 * `output/logs/`: the log file
 
-The test box also appends a line to `comparison<timestamp>.csv` for every case and method: case number, method, number of waypoints, exact t̄, and heuristic t̄ (both in meters).
+The test box also appends a line to `comparison<timestamp>.csv` for every case and method: case number, method, number of waypoints, exact t̄, and heuristic t̄ (both in meters). The exact t̄ is left blank if the solver hit its time limit without finding a solution, which happens a lot with CBC.
 
 ## Repository layout
 

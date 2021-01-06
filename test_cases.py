@@ -30,7 +30,8 @@ def test_cases(arguments, sbw_size=1000, test_cases=10, random_seed=8675349):
     test_cases = pars.get('n_test_cases', test_cases)
     random.seed(a=pars.get('random_seed', random_seed), version=2)
     points, zone_number, zone_letter = get_points_from_roads(pars)
-    state_bounds = get_state_bounds(pars.get('state_bounds'), zone_number, zone_letter)
+    # not used to place the random boxes at the moment, each box starts at a random road point
+    state_bounds = get_state_bounds(pars['state_bounds'], zone_number, zone_letter) if 'state_bounds' in pars else None
     fire_stations = read_list_of_geospatial_files(pars.get("fire_stations"))
     fire_stations = convert_fire_stations_to_utm(fire_stations, zone_number, zone_letter)
     name = pars['name']
@@ -72,14 +73,21 @@ def test_cases(arguments, sbw_size=1000, test_cases=10, random_seed=8675349):
                                                 warm_start=True, init_solution=solution_heuristic)
                 grogies_timer.apply("EndRoutingExact", method)
                 comparison_csv(counter, method, waypoints, solution_exact, solution_heuristic)
-                output_soln(solution_exact, method, name, sbw, 'Exact')
-        except:
+                if len(solution_exact) > 0:
+                    output_soln(solution_exact, method, name, sbw, 'Exact')
+        except Exception:
             print("there was an exception, skipping...")
             logging.exception("there was an exception, skipping...")
 
 
 def comparison_csv(case, method, waypoints, solution_exact, solution_heuristic, addl_text=time_for_files()):
-    line = [case, method, len(waypoints), calc_dist_of_solution(solution_exact), calc_dist_of_solution(solution_heuristic)]
+    if len(solution_exact) > 0:
+        exact_value = calc_dist_of_solution(solution_exact)
+    else:
+        # the solver hit its time limit before finding a feasible solution (happens with CBC)
+        logging.warning(f"No exact solution found for case {case} method {method}")
+        exact_value = None
+    line = [case, method, len(waypoints), exact_value, calc_dist_of_solution(solution_heuristic)]
     with open(f"comparison{addl_text}.csv", newline='', mode='a') as csvfile:
         writer = csv.writer(csvfile)
         writer.writerow(line)
@@ -125,5 +133,5 @@ if __name__ == '__main__':
     setup_logging()
     try:
         test_cases(args)
-    except:
+    except Exception:
         logging.exception("EXCEPTION!")
