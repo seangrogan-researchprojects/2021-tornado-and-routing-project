@@ -1,0 +1,13 @@
+# Versions I was using at the time (Python 3.8)
+matplotlib==3.3.3
+matplotlib-scalebar==0.7.2
+numpy==1.19.4
+pandas==1.2.0
+PuLP==2.4
+pyshp==2.1.2
+pytz==2020.5
+scikit-learn==0.24.0
+scipy==1.5.4
+Shapely==1.7.1
+tqdm==4.55.0
+utm==0.7.0
